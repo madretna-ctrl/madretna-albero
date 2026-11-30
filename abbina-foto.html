@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abbina le foto agli alberelli · Giornata dell'Albero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bosco:#2E4F2F;--lavico:#1A1A1A;--carta:#F5F7F3;--linea:#D3DACF;--muto:#5B665A;--avviso:#8A5A00;--avviso-bg:#FFF4DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--lavico);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 26px/1.2 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 4px}
+h2{font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 10px}
+p{margin:0 0 10px}.sub{color:var(--muto);margin-bottom:18px}
+section{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+label{display:block;font-weight:500;margin:0 0 4px}
+input,select{width:100%;padding:8px 10px;border:1px solid #b9c3b5;border-radius:6px;font:inherit;background:#fff}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--bosco);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--bosco);border:1px solid var(--bosco)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #7FA77F;outline-offset:1px}
+.riga{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.riga>div{flex:1 1 220px}
+.msg{padding:10px 12px;border-radius:6px;margin:12px 0 0;font-size:15px;white-space:pre-line}
+.msg.ok{background:#E4F0E2;color:#1F3D20}.msg.err{background:#F8E3E3;color:#7A2323}.msg.info{background:#EEF1EC;color:var(--muto)}
+.nota{font-size:14px;color:var(--muto)}
+.azioni{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.sc{border:1px solid var(--linea);border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sc.pronta{border-color:var(--bosco);box-shadow:inset 4px 0 0 var(--bosco)}
+.sc.fatta{opacity:.55}
+.sc img{width:100%;height:220px;object-fit:cover;background:#ddd;cursor:zoom-in;display:block}
+.sc .c{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--avviso-bg);color:var(--avviso)}
+.pill.ok{background:#E4F0E2;color:#1F3D20}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#zoom[hidden]{display:none}#zoom img{max-width:96vw;max-height:94vh}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div>
+      <h1>Abbina le foto agli alberelli</h1>
+      <p class="sub">Le foto verificate e già su Supabase vengono collegate al bambino dell'elenco della classe. Nessun nuovo caricamento: si riusa la foto leggera già presente.</p>
+    </div>
+    <div id="sessione" hidden><span id="utente" class="nota"></span> <button class="sec" id="btnEsci" type="button">Esci</button></div>
+  </div>
+
+  <section id="login" hidden>
+    <h2>Accedi</h2>
+    <div class="riga">
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password"></div>
+      <div style="flex:0 0 auto"><button id="btnLogin" type="button">Accedi</button></div>
+    </div>
+    <div id="msgLogin" class="msg" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <div class="riga">
+        <div style="max-width:340px"><label for="selClasse">Classe</label><select id="selClasse"></select></div>
+        <div style="flex:0 0 auto"><button id="btnSuggerisci" type="button" class="sec" disabled>Abbina in automatico dove il nome è nel file</button></div>
+      </div>
+      <p class="nota" style="margin:10px 0 0">Guarda il cartoncino accanto all'alberello nella foto (nome dell'albero e classe) e scegli il bambino. Tocca la foto per ingrandirla. Gli alberelli che hanno già una foto sono segnati con ✓.</p>
+      <div id="msgCarica" class="msg" hidden></div>
+    </section>
+
+    <section id="blocco" hidden>
+      <div class="riga">
+        <div><b id="riep"></b></div>
+        <div style="flex:0 0 auto;display:flex;gap:10px;align-items:center">
+          <label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="chkNo" style="width:auto"> mostra anche le foto già abbinate</label>
+          <button id="btnApplica" type="button" disabled>Salva gli abbinamenti</button>
+        </div>
+      </div>
+      <div id="msgSalva" class="msg" hidden></div>
+      <div class="griglia" id="griglia"></div>
+    </section>
+  </div>
+</main>
+<div id="zoom" hidden><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://kmxevzxzezqqlgontiuy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FGXvu3jHu4Zi5LzPzTR7pA_pORU1nLR';
+const BUCKET='foto-piantumazione';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const mostra=(id,on)=>{$(id).hidden=!on};
+function msg(id,t,tipo){const e=$(id);e.textContent=t||'';e.className='msg '+(tipo||'info');e.hidden=!t}
+const scaduta=e=>e&&/jwt|expired/i.test(e.message||'');
+async function tornaAlLogin(t){await sb.auth.signOut();mostra('app',false);mostra('sessione',false);mostra('login',true);msg('msgLogin',t,'info')}
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const url=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+
+let classi=[],bambini=[],foto=[];   // bambini: {codice,bambino,albero,id,haFoto,fotoUrl}; foto: {id,path,thumb,lat,lon,nome,file,idx,fatta}
+
+$('btnLogin').onclick=async()=>{
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pwd').value});
+  if(error)return msg('msgLogin','Accesso non riuscito: '+error.message,'err');
+  avvia();
+};
+$('btnEsci').onclick=()=>tornaAlLogin('');
+
+async function avvia(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){mostra('login',true);mostra('app',false);mostra('sessione',false);return}
+  mostra('login',false);mostra('app',true);mostra('sessione',true);
+  $('utente').textContent=session.user.email;
+  const c=await sb.from('classi').select('id,codice,nome,attiva').order('codice');
+  if(c.error){if(scaduta(c.error))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');return msg('msgCarica',c.error.message,'err')}
+  classi=c.data.filter(x=>x.attiva!==false);
+  const s=$('selClasse');s.replaceChildren(new Option('Scegli la classe…',''));
+  classi.forEach(x=>s.add(new Option(x.nome+' ('+x.codice+')',x.id)));
+}
+
+$('selClasse').onchange=async()=>{
+  mostra('blocco',false);msg('msgCarica','','info');$('btnSuggerisci').disabled=true;
+  const id=$('selClasse').value;if(!id)return;
+  const cl=classi.find(x=>x.id==id);
+  const r=await sb.from('alberelli_classe').select('numero,codice,nome_bambino,nome_albero,albero_id').eq('classe_id',id).order('numero');
+  if(r.error){if(scaduta(r.error))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');return msg('msgCarica',r.error.message,'err')}
+  const con=r.data.filter(x=>x.albero_id);
+  if(!con.length)return msg('msgCarica','Per questa classe non ci sono ancora schede: importa prima l\'elenco Excel.','info');
+  const [a,f]=await Promise.all([
+    sb.from('alberi').select('id,foto_url,lat,lng').in('id',con.map(x=>x.albero_id)),
+    sb.from('foto_piantumazione').select('id,file_originale,classe,nome,lat,lon,path,thumb_path,verificata').eq('classe',cl.codice).eq('verificata',true).order('file_originale')
+  ]);
+  if(a.error||f.error)return msg('msgCarica',(a.error||f.error).message,'err');
+  const m={};a.data.forEach(x=>m[x.id]=x);
+  bambini=con.map(x=>({codice:x.codice,bambino:x.nome_bambino,albero:x.nome_albero,id:x.albero_id,fotoUrl:(m[x.albero_id]||{}).foto_url||''}));
+  const giaUsate=new Set(bambini.map(b=>b.fotoUrl).filter(Boolean));
+  foto=f.data.map(x=>({id:x.id,path:x.path,thumb:x.thumb_path,lat:x.lat,lon:x.lon,nome:x.nome||'',file:x.file_originale,
+    idx:-1,fatta:giaUsate.has(url(x.path))}));
+  $('btnSuggerisci').disabled=false;
+  disegna();mostra('blocco',true);
+  if(!foto.length)msg('msgCarica','Nessuna foto verificata per questa classe su Supabase: caricale prima da verifica-dusmet.html.','info');
+};
+
+// abbinamento automatico: codice (5A-07) o nome albero presenti nel nome foto / nome registrato
+function cerca(testo){
+  const mc=String(testo).match(/(\d{1,2})\s*([A-Za-z])[\s_-]*0*(\d{1,3})(?!\d)/);
+  if(mc){const cod=mc[1]+mc[2].toUpperCase()+'-'+String(mc[3]).padStart(2,'0');const i=bambini.findIndex(b=>String(b.codice).toUpperCase()===cod);if(i>=0)return i}
+  const t=' '+norm(testo)+' ',c=[];
+  bambini.forEach((b,i)=>{const n=norm(b.albero);if(n&&t.includes(' '+n+' '))c.push(i)});
+  return c.length===1?c[0]:-1;
+}
+$('btnSuggerisci').onclick=()=>{
+  let n=0;
+  foto.forEach(f=>{if(f.fatta||f.idx>=0)return;const i=cerca(f.nome||f.file.split('/').pop());if(i>=0){f.idx=i;n++}});
+  msg('msgSalva',n?n+' foto abbinate dal nome. Controllale e poi salva.':'Nessun nome utile nei file: abbina a mano guardando il cartoncino.','info');
+  disegna();
+};
+
+function disegna(){
+  const g=$('griglia');g.replaceChildren();
+  const mostraTutte=$('chkNo').checked;
+  // un bambino può avere una sola foto: se scelto due volte, la seconda va rivista
+  const usati={};foto.forEach((f,k)=>{if(f.idx>=0&&!f.fatta)(usati[f.idx]=usati[f.idx]||[]).push(k)});
+  foto.forEach((f,k)=>{
+    if(f.fatta&&!mostraTutte)return;
+    const dup=f.idx>=0&&usati[f.idx]&&usati[f.idx].length>1;
+    const d=document.createElement('div');d.className='sc'+(f.idx>=0&&!dup?' pronta':'')+(f.fatta?' fatta':'');
+    const im=document.createElement('img');im.src=url(f.thumb||f.path);im.loading='lazy';im.alt='Foto '+f.file;
+    im.onclick=()=>{$('zoom').querySelector('img').src=url(f.path);mostra('zoom',true)};
+    const c=document.createElement('div');c.className='c';
+    const info=document.createElement('div');info.className='nota';
+    info.textContent=(f.lat!=null?f.lat.toFixed(6)+', '+f.lon.toFixed(6):'senza posizione')+(f.nome?' · '+f.nome:'');
+    const s=document.createElement('select');
+    s.append(new Option(f.fatta?'Già abbinata':'— scegli il bambino —',-1));
+    bambini.forEach((b,i)=>{const o=new Option((b.fotoUrl?'✓ ':'')+b.codice+' · '+b.bambino+' · '+b.albero,i);s.append(o)});
+    s.value=f.idx;s.disabled=f.fatta;
+    s.onchange=()=>{f.idx=Number(s.value);disegna()};
+    c.append(info,s);
+    if(dup){const p=document.createElement('span');p.className='pill';p.textContent='Stesso bambino scelto per più foto: ne verrà salvata una sola (la prima)';c.append(p)}
+    const t=bambini[f.idx];
+    if(t&&t.fotoUrl&&!f.fatta){const p=document.createElement('span');p.className='pill';p.textContent='Ha già una foto: verrà sostituita';c.append(p)}
+    d.append(im,c);g.append(d);
+  });
+  const da=foto.filter(f=>!f.fatta).length,pr=foto.filter(f=>f.idx>=0&&!f.fatta).length;
+  const senza=bambini.filter(b=>!b.fotoUrl&&!foto.some(f=>f.idx>=0&&!f.fatta&&bambini[f.idx]===b)).length;
+  $('riep').textContent=pr+' abbinate su '+da+' foto da assegnare · '+senza+' bambini ancora senza foto (su '+bambini.length+')';
+  $('btnApplica').disabled=!pr;
+}
+$('chkNo').onchange=disegna;
+$('zoom').onclick=()=>mostra('zoom',false);
+
+$('btnApplica').onclick=async()=>{
+  $('btnApplica').disabled=true;
+  const fatti=new Set();let ok=0,er=[];
+  for(const f of foto){
+    if(f.idx<0||f.fatta||fatti.has(f.idx))continue;
+    const b=bambini[f.idx];fatti.add(f.idx);
+    try{
+      const patch={foto_url:url(f.path)};
+      if(f.lat!=null&&f.lon!=null){patch.lat=f.lat;patch.lng=f.lon}
+      const u=await sb.from('alberi').update(patch).eq('id',b.id);
+      if(u.error)throw u.error;
+      b.fotoUrl=patch.foto_url;f.fatta=true;ok++;
+    }catch(e){
+      if(scaduta(e))return tornaAlLogin('Sessione scaduta: accedi di nuovo e ripeti.');
+      er.push(b.codice+': '+(e.message||e));
+    }
+  }
+  foto.forEach(f=>{if(!f.fatta&&f.idx>=0&&bambini[f.idx]&&fatti.has(f.idx)&&bambini[f.idx].fotoUrl)f.idx=-1});
+  msg('msgSalva','Salvate '+ok+' schede (foto e posizione).'+(er.length?'\nErrori:\n'+er.join('\n'):''),er.length?'err':'ok');
+  disegna();
+};
+
+avvia();
+</script>
+</body>
+</html>
