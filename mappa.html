@@ -113,16 +113,24 @@ const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
 L.control.layers({ 'Mappa': stradale, 'Satellite': satellite }, null, { position: 'topright' }).addTo(map);
 
 function iconaAlbero(adottato) {
+  // chioma rotondeggiante (tipo quercia): tronco con due rami e chioma a tre lobi
+  const scuro = adottato ? '#8f2a20' : '#1f4a24';
+  const medio = adottato ? '#c0392b' : '#2d5a27';
+  const chiaro = adottato ? '#df6a5c' : '#4f8a3e';
   return L.divIcon({
     className: 'albero-icon' + (adottato ? ' adottato' : ''),
-    html: `<svg width="30" height="38" viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg">
-      <path d="M15 38 L15 24" stroke="#5C3A21" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="15" cy="13" r="13" fill="${adottato ? '#c0392b' : '#2d5a27'}"/>
-      <path d="M15 5 L21 15 L17 15 L21 22 L9 22 L13 15 L9 15 Z" fill="#f4ede0"/>
+    html: `<svg width="34" height="40" viewBox="0 0 34 40" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17 40 L17 25 M17 30 L11 24 M17 28 L23 23" stroke="#5C3A21" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <circle cx="10" cy="17" r="8.5" fill="${scuro}"/>
+      <circle cx="24" cy="17" r="8.5" fill="${scuro}"/>
+      <circle cx="17" cy="12" r="11" fill="${medio}"/>
+      <circle cx="17" cy="19" r="9" fill="${medio}"/>
+      <circle cx="13" cy="9" r="4.5" fill="${chiaro}" opacity=".85"/>
+      <circle cx="21" cy="14" r="3" fill="${chiaro}" opacity=".6"/>
     </svg>`,
-    iconSize: [30, 38],
-    iconAnchor: [15, 36],
-    popupAnchor: [0, -32]
+    iconSize: [34, 40],
+    iconAnchor: [17, 38],
+    popupAnchor: [0, -34]
   });
 }
 
