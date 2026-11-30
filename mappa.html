@@ -113,10 +113,10 @@ const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
 L.control.layers({ 'Mappa': stradale, 'Satellite': satellite }, null, { position: 'topright' }).addTo(map);
 
 function iconaAlbero(adottato) {
-  // silhouette con chioma ampia e rotondeggiante (quercia), verde scuro; rosso scuro se adottato
-  const col = adottato ? '#8f2a20' : '#1f4a24';
+  // silhouette con chioma ampia e rotondeggiante (quercia), sempre verde scuro
+  const col = '#1f4a24';
   return L.divIcon({
-    className: 'albero-icon' + (adottato ? ' adottato' : ''),
+    className: 'albero-icon',
     html: `<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
       <g fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round">
         <circle cx="20" cy="11" r="8"/><circle cx="11" cy="15" r="7"/><circle cx="29" cy="15" r="7"/>
