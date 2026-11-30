@@ -112,6 +112,12 @@ const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
 
 L.control.layers({ 'Mappa': stradale, 'Satellite': satellite }, null, { position: 'topright' }).addTo(map);
 
+// data in formato italiano gg-mm-aaaa (accetta 2026-11-23 oppure 2026-11-23T10:00:00)
+function dataIt(v) {
+  const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3] + '-' + m[2] + '-' + m[1] : (v || '');
+}
+
 function iconaAlbero(adottato) {
   // silhouette con chioma ampia e rotondeggiante (quercia), sempre verde scuro
   const col = '#1f4a24';
@@ -165,7 +171,7 @@ function popupAlbero(a) {
     <p class="specie">${a.specie || ''}</p>
     ${rigaDonatore}
     ${rigaPiantato}
-    <p>${a.data_piantumazione || ''}${a.adottato ? ' · adottato 🌳' : ''}</p>
+    <p>${dataIt(a.data_piantumazione)}${a.adottato ? ' · Giornata dell\'Albero 2026 🌳' : ''}</p>
     ${foto}
     <a class="scheda" href="./scheda.html?c=${encodeURIComponent(a.codice)}">Apri scheda</a>
   </div>`;
