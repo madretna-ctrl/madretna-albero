@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abbina le foto ai donatori · Giornata dell’Albero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bosco:#2E4F2F;--lavico:#1A1A1A;--carta:#F5F7F3;--linea:#D3DACF;--muto:#5B665A;--avviso:#8A5A00;--avviso-bg:#FFF4DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--lavico);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 26px/1.2 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 4px}
+h2{font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 10px}
+p{margin:0 0 10px}.sub{color:var(--muto);margin-bottom:18px}
+section{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+label{display:block;font-weight:500;margin:0 0 4px}
+input,select{width:100%;padding:8px 10px;border:1px solid #b9c3b5;border-radius:6px;font:inherit;background:#fff}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--bosco);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--bosco);border:1px solid var(--bosco)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #7FA77F;outline-offset:1px}
+.riga{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.riga>div{flex:1 1 220px}
+.msg{padding:10px 12px;border-radius:6px;margin:12px 0 0;font-size:15px;white-space:pre-line}
+.msg.ok{background:#E4F0E2;color:#1F3D20}.msg.err{background:#F8E3E3;color:#7A2323}.msg.info{background:#EEF1EC;color:var(--muto)}
+.nota{font-size:14px;color:var(--muto)}
+.azioni{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.sc{border:1px solid var(--linea);border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sc.pronta{border-color:var(--bosco);box-shadow:inset 4px 0 0 var(--bosco)}
+.sc.fatta{opacity:.55}
+.sc img{width:100%;height:220px;object-fit:cover;background:#ddd;cursor:zoom-in;display:block}
+.sc .c{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--avviso-bg);color:var(--avviso)}
+.pill.ok{background:#E4F0E2;color:#1F3D20}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#zoom[hidden]{display:none}#zoom img{max-width:96vw;max-height:94vh}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div>
+      <h1>Abbina le foto ai donatori</h1>
+      <p class="sub">Piantumazione di sabato 21 novembre. Per ogni foto già su Supabase crea la scheda dell’albero (non pubblicata) con donatore, nome dell’alberello, foto, posizione e dedica.</p>
+    </div>
+    <div id="sessione" hidden><span id="utente" class="nota"></span> <button class="sec" id="btnEsci" type="button">Esci</button></div>
+  </div>
+
+  <section id="login" hidden>
+    <h2>Accedi</h2>
+    <div class="riga">
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password"></div>
+      <div style="flex:0 0 auto"><button id="btnLogin" type="button">Accedi</button></div>
+    </div>
+    <div id="msgLogin" class="msg" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <div class="riga">
+        <div style="max-width:240px"><label for="dataP">Data di piantumazione</label><input id="dataP" type="date" value="2026-11-21"></div>
+      </div>
+      <p class="nota" style="margin:10px 0 0">Le schede nascono in bozza: specie, zona e pubblicazione restano da fare. Le adozioni vengono registrate senza la conferma della privacy, da raccogliere prima di pubblicare. La dedica, se c’è, finisce nel certificato.</p>
+      <div id="msgCarica" class="msg" hidden></div>
+    </section>
+
+    <section id="blocco" hidden>
+      <div class="riga">
+        <div><b id="riep"></b></div>
+        <div style="flex:0 0 auto"><button id="btnCrea" type="button" disabled>Crea le schede selezionate</button></div>
+      </div>
+      <div id="msgSalva" class="msg" hidden></div>
+      <h2 style="margin-top:16px">Abbinamento certo</h2>
+      <p class="nota">Donatore e nome dell’alberello risultano dal nome del file o dal registro. Sono già selezionate.</p>
+      <div class="griglia" id="grA"></div>
+      <h2 style="margin-top:22px">Da controllare</h2>
+      <p class="nota">Il donatore è giusto, ma il nome dell’alberello è stato assegnato per ordine o per somiglianza (oppure manca nel registro). Scegli il nome e seleziona la foto quando sei sicura.</p>
+      <div class="griglia" id="grB"></div>
+      <h2 style="margin-top:22px">Foto non ancora su Supabase</h2>
+      <p class="nota" id="mancanti"></p>
+    </section>
+  </div>
+</main>
+<div id="zoom" hidden><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://kmxevzxzezqqlgontiuy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FGXvu3jHu4Zi5LzPzTR7pA_pORU1nLR';
+const BUCKET='foto-piantumazione';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const mostra=(id,on)=>{$(id).hidden=!on};
+function msg(id,t,tipo){const e=$(id);e.textContent=t||'';e.className='msg '+(tipo||'info');e.hidden=!t}
+const scaduta=e=>e&&/jwt|expired/i.test(e.message||'');
+async function tornaAlLogin(t){await sb.auth.signOut();mostra('app',false);mostra('sessione',false);mostra('login',true);msg('msgLogin',t,'info')}
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const url=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+
+// m: f=file originale, d=donatore, tp=tipo, n=nome alberello, ded=dedica, c=1 se certo, o=nomi possibili del donatore
+const M=[{"f":"ALICE-Maria-Giovanna-virzi_37.619248_15.008253.jpg","d":"Maria Giovanna Verzi","tp":"cittadino","n":"Alice","ded":"","c":1,"o":["Michele","Maria Giovanna","Matteo","Alice"]},{"f":"Maria Giovanna Verzi - Matteo.jpeg","d":"Maria Giovanna Verzi","tp":"cittadino","n":"Matteo","ded":"","c":1,"o":["Michele","Maria Giovanna","Matteo","Alice"]},{"f":"Maria Giovanna Verzi.jpeg","d":"Maria Giovanna Verzi","tp":"cittadino","n":"Maria Giovanna","ded":"","c":1,"o":["Michele","Maria Giovanna","Matteo","Alice"]},{"f":"Maria-Giovanna-verzi-Michele_37.619276_15.008246.jpg","d":"Maria Giovanna Verzi","tp":"cittadino","n":"Michele","ded":"","c":1,"o":["Michele","Maria Giovanna","Matteo","Alice"]},{"f":"Ada Ferrigno.jpeg","d":"Ada Ferrigno","tp":"cittadino","n":"Pippo","ded":"","c":1,"o":[]},{"f":"Aldo Russo Armando.jpeg","d":"Aldo Russo","tp":"cittadino","n":"Armando","ded":"","c":1,"o":["Armando","Roberta","Gioele"]},{"f":"Aldo Russo Gioele.jpeg","d":"Aldo Russo","tp":"cittadino","n":"Gioele","ded":"","c":1,"o":["Armando","Roberta","Gioele"]},{"f":"Aldo Russo Roberta.jpeg","d":"Aldo Russo","tp":"cittadino","n":"Roberta","ded":"","c":1,"o":["Armando","Roberta","Gioele"]},{"f":"Alessandro Di Prima.jpeg","d":"Alessandro Di Prima","tp":"cittadino","n":"Dexter","ded":"","c":1,"o":[]},{"f":"Andrea Fauzia - Cambia .jpeg","d":"Cambia Andrea Fauzia","tp":"cittadino","n":"Piccamora","ded":"","c":1,"o":[]},{"f":"Antonella Grasso.jpeg","d":"Antonella Grasso","tp":"cittadino","n":"Clanto","ded":"","c":1,"o":[]},{"f":"Antonio Pistorio.jpeg","d":"Antonio Pistorio","tp":"cittadino","n":"Antonio P.","ded":"","c":0,"o":["Antonio P.","Francesco M."]},{"f":"Antonio Pistorio2.jpeg","d":"Antonio Pistorio","tp":"cittadino","n":"Francesco M.","ded":"","c":0,"o":["Antonio P.","Francesco M."]},{"f":"Basilea Manuela Cleo.jpeg","d":"Basilea Manuela","tp":"cittadino","n":"Cleo","ded":"","c":1,"o":["Cleo","Esperanza"]},{"f":"Basilea Manuela Esperanza.jpeg","d":"Basilea Manuela","tp":"cittadino","n":"Esperanza","ded":"","c":1,"o":["Cleo","Esperanza"]},{"f":"Cambia Emanuela .jpeg","d":"Cambia - Emanuela","tp":"cittadino","n":"Quercia la sguercia","ded":"","c":1,"o":[]},{"f":"Carla Quattrocchi.jpeg","d":"Carla Quattrocchi","tp":"cittadino","n":"Carla e Mari","ded":"","c":0,"o":["Carla e Mari","Mari e Carla"]},{"f":"Carla Quattrocchi2.jpeg","d":"Carla Quattrocchi","tp":"cittadino","n":"Mari e Carla","ded":"","c":0,"o":["Carla e Mari","Mari e Carla"]},{"f":"Cavalieri di S Nicolo - no gps.jpeg","d":"Ass. Cavalieri S. Nicola","tp":"gruppo","n":"Luca","ded":"","c":1,"o":[]},{"f":"Chiara Di Salvatore.jpeg","d":"Chiara di Salvatore","tp":"cittadino","n":"Albero della Gratitudine","ded":"","c":1,"o":[]},{"f":"Cinzia Riela Alba.jpeg","d":"Cinzia Roela","tp":"cittadino","n":"Alba","ded":"","c":1,"o":["Alba","Aurora"]},{"f":"Cinzia Riela Aurora.jpeg","d":"Cinzia Roela","tp":"cittadino","n":"Aurora","ded":"","c":1,"o":["Alba","Aurora"]},{"f":"Danilo-Donatella-verzi_37.619230_15.008258.jpg","d":"Donatella Verzi","tp":"cittadino","n":"Danilo","ded":"Nathan e Camila","c":1,"o":[]},{"f":"Davide Leonardi.jpeg","d":"Davide Leonardi","tp":"cittadino","n":"","ded":"","c":1,"o":[]},{"f":"Domenico Bonanno-federica.jpeg","d":"Domenico Bonanno","tp":"cittadino","n":"Federica","ded":"","c":1,"o":["Federica","Marcellino"]},{"f":"Domenico Bonanno.jpeg","d":"Domenico Bonanno","tp":"cittadino","n":"Marcellino","ded":"","c":1,"o":["Federica","Marcellino"]},{"f":"Elena Longo - Blui.jpeg","d":"Elena Longo","tp":"cittadino","n":"Blui","ded":"","c":1,"o":[]},{"f":"Emanuele Cantone Damy nogps.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Damy","ded":"","c":1,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone Gae nogps.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Gre","ded":"","c":0,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone Gio.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Giu","ded":"","c":0,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone Leo nogps.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Leo","ded":"","c":1,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone Lola.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Lola","ded":"","c":1,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone Ori.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Ory","ded":"","c":0,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Emanuele Cantone.jpeg","d":"Emanuele Cantone","tp":"cittadino","n":"Mery","ded":"","c":0,"o":["Mery","Ory","Lola","Gre","Giu","Leo","Damy"]},{"f":"Federico Romano Giada.jpeg","d":"Federico Romano","tp":"cittadino","n":"Giada R.","ded":"","c":1,"o":["Giada R.","Giorgia R."]},{"f":"Federico Romano Giorgia.jpeg","d":"Federico Romano","tp":"cittadino","n":"Giorgia R.","ded":"","c":1,"o":["Giada R.","Giorgia R."]},{"f":"Flavia Di Stefano.jpeg","d":"Flavia Di Stefano","tp":"cittadino","n":"Antonio","ded":"","c":1,"o":[]},{"f":"Francesca Borzi 4B.jpeg","d":"Francesca Borzi","tp":"cittadino","n":"","ded":"","c":0,"o":["",""]},{"f":"Francesca Borzi 4D.jpeg","d":"Francesca Borzi","tp":"cittadino","n":"","ded":"","c":0,"o":["",""]},{"f":"Fulvio Nuovibri.jpeg","d":"Fulvio Nuovibri","tp":"cittadino","n":"Lupin","ded":"","c":1,"o":[]},{"f":"Giacomo Milazzo.jpeg","d":"Milazzo (Legambiente)","tp":"gruppo","n":"Ali","ded":"","c":1,"o":["Ali","Art","Gre"]},{"f":"Giacomo Milazzo 2.jpeg","d":"Milazzo (Legambiente)","tp":"gruppo","n":"Art","ded":"","c":1,"o":["Ali","Art","Gre"]},{"f":"Giacomo Milazzo 3.jpeg","d":"Milazzo (Legambiente)","tp":"gruppo","n":"Gre","ded":"","c":1,"o":["Ali","Art","Gre"]},{"f":"Giancarlo Signorelli Alice D.jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Alice D.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Giancarlo Signorelli Carla L.jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Carla L.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Giancarlo Signorelli Irene L..jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Irene L.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Giancarlo Signorelli Maia D.jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Maia D.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Giancarlo Signorelli Ylenia.jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Ylenia S.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Giancarlo Signorelli.jpeg","d":"Giancarlo Signorelli","tp":"cittadino","n":"Valeria S.","ded":"","c":1,"o":["Ylenia S.","Maia D.","Alice D.","Carla L.","Irene L.","Valeria S."]},{"f":"Laura Sorge .jpeg","d":"Laura Sorge","tp":"cittadino","n":"Pax","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Sorge 2.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Gianfranchino","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Sorge 3.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Giuseppino","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Sorge 4.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Schub","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Sorge 5.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Mamadhu","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Sorge 6.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Baby","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura sorge 7.jpeg","d":"Laura Sorge","tp":"cittadino","n":"Best","ded":"","c":0,"o":["Pax","Gianfranchino","Giuseppino","Schub","Mamadhu","Baby","Best"]},{"f":"Laura Valentino.jpeg","d":"Laura Valentino","tp":"cittadino","n":"Paolo","ded":"","c":0,"o":["Paolo","Dario"]},{"f":"Laura Valentino 2.jpeg","d":"Laura Valentino","tp":"cittadino","n":"Dario","ded":"","c":0,"o":["Paolo","Dario"]},{"f":"Lucio Nicolosi.jpeg","d":"Lucio Nicolosi","tp":"cittadino","n":"Lucio Nicolosi","ded":"","c":1,"o":[]},{"f":"Maria Concetta La Rosa .jpeg","d":"Maria Concetta La Rosa","tp":"cittadino","n":"","ded":"","c":1,"o":[]},{"f":"Mario Caruso ACE.jpeg","d":"Mario Caruso","tp":"cittadino","n":"Ace","ded":"Sofia Alexandra","c":1,"o":["Ace","Luffy"]},{"f":"Mario Caruso Luffi di Diego.jpeg","d":"Mario Caruso","tp":"cittadino","n":"Luffy","ded":"Diego di Stefano","c":1,"o":["Ace","Luffy"]},{"f":"Nancy Caruso.jpeg","d":"Nancy Caruso","tp":"cittadino","n":"Nanadart","ded":"","c":1,"o":[]},{"f":"Nino Tosto.jpeg","d":"Nino Tosto","tp":"cittadino","n":"Salvo","ded":"","c":0,"o":["Salvo","Luca"]},{"f":"Nino Tosto 2.jpeg","d":"Nino Tosto","tp":"cittadino","n":"Luca","ded":"","c":0,"o":["Salvo","Luca"]},{"f":"Paolo Francesco Finocchiaro.jpeg","d":"Paolo Francesco Finocchiaro","tp":"cittadino","n":"Quercia Ilice","ded":"","c":1,"o":[]},{"f":"Placido Sindoni.jpeg","d":"Placido Sindoni","tp":"cittadino","n":"Tommaso","ded":"","c":0,"o":["Tommaso","Gaia","Valentina","Placido"]},{"f":"Placido Sindoni 2.jpeg","d":"Placido Sindoni","tp":"cittadino","n":"Gaia","ded":"","c":0,"o":["Tommaso","Gaia","Valentina","Placido"]},{"f":"Placido Sindoni 3.jpeg","d":"Placido Sindoni","tp":"cittadino","n":"Valentina","ded":"","c":0,"o":["Tommaso","Gaia","Valentina","Placido"]},{"f":"Placido Sindoni 4.jpeg","d":"Placido Sindoni","tp":"cittadino","n":"Placido","ded":"","c":0,"o":["Tommaso","Gaia","Valentina","Placido"]},{"f":"Valentina Vinci.jpeg","d":"Valentina Vinci","tp":"cittadino","n":"Damiano","ded":"","c":1,"o":[]},{"f":"Zuccaro Maria Rosa Elio.jpeg","d":"Maria Rosa Zuccaro","tp":"cittadino","n":"Elio","ded":"","c":1,"o":["Zoe","Elio"]},{"f":"Zuccaro Maria Rosa Zoe.jpeg","d":"Maria Rosa Zuccaro","tp":"cittadino","n":"Zoe","ded":"","c":1,"o":["Zoe","Elio"]},{"f":"Salvo Ferro - Antonio.jpeg","d":"Salvo Ferro","tp":"cittadino","n":"Antonio","ded":"","c":1,"o":["Antonio","Francesco","Franto"]},{"f":"Salvo Ferro - Francesco.jpeg","d":"Salvo Ferro","tp":"cittadino","n":"Francesco","ded":"","c":1,"o":["Antonio","Francesco","Franto"]},{"f":"Salvo Ferro - Franto.jpeg","d":"Salvo Ferro","tp":"cittadino","n":"Franto","ded":"","c":1,"o":["Antonio","Francesco","Franto"]},{"f":"Luigi Ramasco.jpeg","d":"Luigi Ramasco","tp":"cittadino","n":"Bigino","ded":"","c":1,"o":[]}];
+let righe=[],usati=new Set();
+
+$('btnLogin').onclick=async()=>{
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pwd').value});
+  if(error)return msg('msgLogin','Accesso non riuscito: '+error.message,'err');
+  avvia();
+};
+$('btnEsci').onclick=()=>tornaAlLogin('');
+$('zoom').onclick=()=>mostra('zoom',false);
+
+async function avvia(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){mostra('login',true);mostra('app',false);mostra('sessione',false);return}
+  mostra('login',false);mostra('app',true);mostra('sessione',true);
+  $('utente').textContent=session.user.email;
+  msg('msgCarica','Carico foto e schede…','info');
+  const[f,a]=await Promise.all([
+    sb.from('foto_piantumazione').select('file_originale,lat,lon,path,thumb_path').eq('verificata',true).range(0,4999),
+    sb.from('alberi').select('id,nome,foto_url').range(0,4999)]);
+  const er=f.error||a.error;
+  if(er){if(scaduta(er))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');return msg('msgCarica',er.message,'err')}
+  msg('msgCarica','','info');
+  const fm={};f.data.forEach(x=>fm[x.file_originale]=x);
+  const gia={};a.data.forEach(x=>{if(x.foto_url)gia[x.foto_url]=x});
+  usati=new Set(a.data.map(x=>norm(x.nome)));
+  righe=[];const man=[];
+  M.forEach(m=>{
+    const r=fm[m.f];if(!r){man.push(m.d+(m.n?' – '+m.n:''));return}
+    const u=url(r.path),ex=gia[u],fb=!m.n;
+    const w=m.d.replace(/\(.*?\)/g,'').trim().split(/\s+/);
+    righe.push({m,r,u,ex,fb,nome:m.n||(w[0]+(w.length>1?' '+w[w.length-1][0].toUpperCase()+'.':'')),sel:!!m.c&&!ex&&!fb});
+  });
+  $('mancanti').textContent=man.length?man.length+' foto abbinate ma senza GPS o fuori zona, quindi non caricate: '+man.join(' · '):'Nessuna.';
+  mostra('blocco',true);disegna();
+}
+
+function card(x){
+  const d=document.createElement('div');d.className='sc'+(x.sel?' pronta':'')+(x.ex?' fatta':'');
+  const im=document.createElement('img');im.src=url(x.r.thumb_path||x.r.path);im.loading='lazy';im.alt='Foto '+x.m.f;
+  im.onclick=()=>{$('zoom').querySelector('img').src=x.u;mostra('zoom',true)};
+  const c=document.createElement('div');c.className='c';
+  const t=document.createElement('b');t.textContent=x.m.d;
+  const n=document.createElement('div');n.className='nota';
+  n.textContent=x.m.f+(x.m.ded?' · dedica: '+x.m.ded:'');
+  const inp=document.createElement('input');inp.value=x.nome;inp.disabled=!!x.ex;inp.setAttribute('aria-label','Nome dell’alberello');
+  inp.oninput=()=>{x.nome=inp.value};
+  c.append(t,n,inp);
+  if(x.m.o.length>1&&!x.ex){
+    const s=document.createElement('select');s.setAttribute('aria-label','Scegli il nome dal registro');
+    s.append(new Option('— nomi del registro —',''));x.m.o.forEach(o=>s.append(new Option(o||'(senza nome)',o)));
+    s.onchange=()=>{if(s.value){x.nome=s.value;inp.value=s.value}};c.append(s);
+  }
+  if(x.fb&&!x.ex){const p=document.createElement('span');p.className='pill';p.textContent='Nome non indicato: scrivilo tu';c.append(p)}
+  if(x.ex){const p=document.createElement('span');p.className='pill ok';p.textContent='Scheda già creata: '+x.ex.nome;c.append(p)}
+  else{
+    const l=document.createElement('label');l.style.cssText='display:flex;gap:6px;align-items:center;font-weight:400';
+    const k=document.createElement('input');k.type='checkbox';k.style.width='auto';k.checked=x.sel;
+    k.onchange=()=>{x.sel=k.checked;d.classList.toggle('pronta',x.sel);riepilogo()};
+    l.append(k,'Crea la scheda');c.append(l);
+  }
+  d.append(im,c);return d;
+}
+function disegna(){
+  $('grA').replaceChildren();$('grB').replaceChildren();
+  righe.forEach(x=>$(x.m.c&&!x.fb?'grA':'grB').append(card(x)));
+  riepilogo();
+}
+function riepilogo(){
+  const s=righe.filter(x=>x.sel&&!x.ex).length,g=righe.filter(x=>x.ex).length;
+  $('riep').textContent=s+' schede selezionate · '+g+' già create · '+righe.length+' foto abbinate su Supabase';
+  $('btnCrea').disabled=!s;
+}
+function unico(x){
+  const b=x.nome.trim(),w=x.m.d.replace(/\(.*?\)/g,'').trim().split(/\s+/),cogn=(w[w.length-1]||'').toUpperCase();
+  const cand=[b,b+' '+cogn.slice(0,1)+'.',b+' '+cogn.slice(0,3)+'.'];
+  for(let i=2;i<30;i++)cand.push(b+' '+i);
+  const c=cand.find(v=>!usati.has(norm(v)));usati.add(norm(c));return c;
+}
+$('btnCrea').onclick=async()=>{
+  const da=righe.filter(x=>x.sel&&!x.ex);
+  if(da.some(x=>!x.nome.trim()))return msg('msgSalva','C’è una scheda selezionata senza nome: scrivilo prima di continuare.','err');
+  $('btnCrea').disabled=true;let ok=0;const er=[];
+  for(const x of da){
+    msg('msgSalva','Creo le schede… '+ok+' su '+da.length,'info');
+    let id=null;
+    try{
+      const nome=unico(x);
+      const i=await sb.from('alberi').insert({nome,pubblicato:false,data_piantumazione:$('dataP').value,lat:x.r.lat,lng:x.r.lon,foto_url:x.u}).select('id,nome').single();
+      if(i.error)throw i.error;id=i.data.id;
+      const ad=await sb.from('adozioni').insert({albero_id:id,adottante_nome:x.m.d,adottante_tipo:x.m.tp,anonimo:false,privacy_accettata:false});
+      if(ad.error)throw new Error('adozione: '+ad.error.message);
+      if(x.m.ded){const ce=await sb.from('certificati').insert({albero_id:id,dedica:x.m.ded});if(ce.error)throw new Error('dedica: '+ce.error.message)}
+      x.ex={id,nome:i.data.nome};x.sel=false;ok++;
+    }catch(e){
+      if(scaduta(e))return tornaAlLogin('Sessione scaduta: accedi di nuovo e ripeti.');
+      if(id&&!x.ex){const d=await sb.from('alberi').delete().eq('id',id);if(d.error)er.push(x.m.d+' ('+x.m.f+'): scheda creata a metà, controllala a mano');}
+      er.push(x.m.d+' ('+x.m.f+'): '+(e.message||e));
+    }
+  }
+  msg('msgSalva','Create '+ok+' schede.'+(er.length?'\nProblemi:\n'+er.join('\n'):''),er.length?'err':'ok');
+  disegna();
+};
+avvia();
+</script>
+</body>
+</html>
