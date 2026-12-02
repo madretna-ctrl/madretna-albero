@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Menu operatori · Giornata dell’Albero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bosco:#2E4F2F;--lavico:#1A1A1A;--carta:#F5F7F3;--linea:#D3DACF;--muto:#5B665A;--avviso:#8A5A00;--avviso-bg:#FFF4DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--lavico);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 26px/1.2 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 4px}
+h2{font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--bosco);margin:26px 0 4px}
+.sub{color:var(--muto);margin:0 0 14px}
+input{width:100%;max-width:420px;padding:9px 12px;border:1px solid #b9c3b5;border-radius:6px;font:inherit;background:#fff}
+.nota{color:var(--muto);font-size:14px;margin:0 0 10px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+a.card,div.card{display:block;background:#fff;border:1px solid var(--linea);border-radius:8px;padding:12px 14px;text-decoration:none;color:inherit}
+a.card:hover,a.card:focus-visible{border-color:var(--bosco);box-shadow:0 1px 6px rgba(46,79,47,.18);outline:none}
+.card b{display:block;color:var(--bosco)}
+.card span{display:block;font-size:14px;color:var(--muto)}
+.card small{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--avviso);background:var(--avviso-bg);border-radius:10px;padding:1px 8px}
+.card .n{display:inline-block;min-width:22px;text-align:center;margin-right:6px;background:var(--bosco);color:#fff;border-radius:11px;font-size:13px;padding:0 6px}
+div.card.manca{border-style:dashed;background:var(--avviso-bg);border-color:#d8b765}
+.vuoto{display:none;color:var(--muto)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Menu operatori</h1>
+  <p class="sub">Tutte le pagine di MadrEtna in un posto solo, in ordine di lavoro. Quasi tutte chiedono l’accesso con l’email di MadrEtna.</p>
+  <input id="cerca" type="search" placeholder="Cerca: foto, donatori, classe, certificato…" aria-label="Cerca una pagina">
+  <p id="vuoto" class="vuoto" style="margin-top:12px">Nessuna pagina trovata.</p>
+
+  <div class="gruppo">
+    <h2>A · Donatori adulti: dalle foto alla mappa</h2>
+    <p class="nota">Piantumazione di sabato 21 novembre (famiglie e volontari). Vai in ordine.</p>
+    <div class="griglia">
+      <a class="card" href="./verifica-foto.html"><b><span class="n">1</span>Verifica foto</b><span>Controlla le coordinate, comprime e carica le foto su Supabase.</span></a>
+      <a class="card" href="./abbina-donatori.html"><b><span class="n">2</span>Abbina donatori</b><span>Collega ogni foto al donatore e crea la scheda dell’albero (bozza).</span></a>
+      <div class="card manca"><b><span class="n">3</span>Completa e pubblica donatori</b><span>Specie, zona, consenso privacy e pubblicazione sulla mappa.</span><small>Da costruire</small></div>
+      <a class="card" href="./mappa.html"><b><span class="n">4</span>Mappa pubblica</b><span>Controlla che gli alberelli pubblicati compaiano.</span></a>
+      <a class="card" href="./elenco.html"><b><span class="n">5</span>Elenco e certificati</b><span>Elenco dei donatori e download dei certificati di adozione.</span></a>
+    </div>
+  </div>
+
+  <div class="gruppo">
+    <h2>B · Scuole e classi</h2>
+    <p class="nota">Per ogni classe: importa l’Excel, abbina le foto, completa e pubblica.</p>
+    <div class="griglia">
+      <a class="card" href="./importa-classe.html"><b><span class="n">1</span>Importa classe</b><span>Carica l’Excel delle maestre: crea la scheda di ogni bambino.</span></a>
+      <a class="card" href="./verifica-dusmet.html"><b><span class="n">2</span>Verifica foto Dusmet</b><span>Controllo coordinate e caricamento delle foto delle classi.</span></a>
+      <a class="card" href="./abbina-foto.html"><b><span class="n">3</span>Abbina foto ai bambini</b><span>Collega le foto già caricate ai bambini dell’elenco di classe.</span></a>
+      <a class="card" href="./completa-schede.html"><b><span class="n">4</span>Completa schede</b><span>Specie, posizione, foto e pubblicazione, classe per classe.</span></a>
+      <a class="card" href="./consensi-classe.html"><b><span class="n">5</span>Consensi nomi bambini</b><span>Chi può comparire con il nome sulla mappa; per gli altri «Classe 5A».</span></a>
+      <a class="card" href="./scuole.html"><b>Area scuole</b><span>Classi, password e alberi assegnati.</span></a>
+      <a class="card" href="./scuole-demo-madretna.html"><b>Area scuole (demo)</b><span>Versione dimostrativa da mostrare alle scuole.</span></a>
+    </div>
+  </div>
+
+  <div class="gruppo">
+    <h2>C · Controllo delle foto</h2>
+    <div class="griglia">
+      <a class="card" href="./mappa-foto.html"><b>Mappa foto alberelli</b><span>Foto di sabato: verdi confermate, rosse fuori zona, grigie senza GPS.</span></a>
+      <a class="card" href="./mappa-dusmet.html"><b>Mappa foto Dusmet</b><span>Foto delle classi, colorate per classe o per stato.</span></a>
+      <a class="card" href="./campo-foto.html"><b>Foto in campo</b><span>Per rifotografare sul posto gli alberelli rossi o grigi.</span></a>
+      <a class="card" href="./foto-gps.html"><b>CamGeo Snap</b><span>Fotocamera che stampa coordinate e nome sulla foto.</span></a>
+    </div>
+  </div>
+
+  <div class="gruppo">
+    <h2>D · Zone, banco e pagine pubbliche</h2>
+    <div class="griglia">
+      <a class="card" href="./disegna-zone.html"><b>Disegna zone</b><span>Traccia sulla mappa il perimetro delle zone di piantumazione.</span></a>
+      <a class="card" href="./operatore.html"><b>Modalità operatore</b><span>Registra gli alberi piantati al banco, con donatore e certificato.</span></a>
+      <a class="card" href="./index.html"><b>Home pubblica</b><span>La pagina che vedono i visitatori.</span></a>
+      <a class="card" href="./mappa.html"><b>Mappa pubblica</b><span>Gli alberi pubblicati, con le schede.</span></a>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var cerca=document.getElementById('cerca'),vuoto=document.getElementById('vuoto');
+  var norm=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+  cerca.addEventListener('input',function(){
+    var q=norm(cerca.value.trim()),tot=0;
+    document.querySelectorAll('.gruppo').forEach(function(g){
+      var n=0;
+      g.querySelectorAll('.card').forEach(function(c){
+        var ok=!q||norm(c.textContent).indexOf(q)>-1;c.style.display=ok?'':'none';if(ok)n++;
+      });
+      g.style.display=n?'':'none';tot+=n;
+    });
+    vuoto.style.display=tot?'none':'block';
+  });
+})();
+</script>
+</body>
+</html>
