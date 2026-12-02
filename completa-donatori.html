@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Completa e pubblica donatori · Giornata dell’Albero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bosco:#2E4F2F;--lavico:#1A1A1A;--carta:#F5F7F3;--linea:#D3DACF;--muto:#5B665A;--avviso:#8A5A00;--avviso-bg:#FFF4DC;--err:#9B1C1C;--err-bg:#FBE9E9;--ok-bg:#E6F1E4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--lavico);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 26px/1.2 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 4px}
+h2{font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 10px}
+.sub{color:var(--muto);margin:0 0 18px}.nota{color:var(--muto);font-size:14px;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+label{display:block;font-weight:500;margin:0 0 4px}
+input,select{width:100%;padding:8px 10px;border:1px solid #b9c3b5;border-radius:6px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--bosco);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--bosco);border:1px solid var(--bosco)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.riga{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.riga>div{flex:1 1 200px}
+.msg{margin-top:10px;padding:10px 12px;border-radius:6px;white-space:pre-line;background:#EEF2EC}
+.msg.ok{background:var(--ok-bg)}.msg.err{background:var(--err-bg);color:var(--err)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.sc{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--linea);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.sc.pronta{border-left-color:var(--bosco)}.sc.pub{border-left-color:#7da57d;background:#F4F8F2}
+.sc img{width:100%;height:170px;object-fit:cover;cursor:zoom-in;background:#e6ebe3}
+.sc .c{padding:10px 12px;display:grid;gap:6px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;background:var(--avviso-bg);color:var(--avviso)}
+.pill.ok{background:var(--ok-bg);color:var(--bosco)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+#zoom[hidden]{display:none}#zoom img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div>
+      <h1>Completa e pubblica donatori</h1>
+      <p class="sub">Per ogni scheda in bozza scegli specie e zona, poi pubblica: compare sulla mappa. Le specie proposte vengono dalle foto e vanno controllate.</p>
+    </div>
+    <div id="sessione" hidden><span id="utente" class="nota"></span> <button class="sec" id="btnEsci" type="button">Esci</button></div>
+  </div>
+
+  <section id="login" hidden>
+    <h2>Accedi</h2>
+    <div class="riga">
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password"></div>
+      <div style="flex:0 0 auto"><button id="btnLogin" type="button">Accedi</button></div>
+    </div>
+    <div id="msgLogin" class="msg" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <div class="riga">
+        <div><label for="fil">Mostra</label>
+          <select id="fil"><option value="bozza">Da pubblicare</option><option value="pronta">Pronte (specie e posizione ok)</option><option value="manca">Da completare</option><option value="pub">Già pubblicate</option><option value="tutte">Tutte</option></select></div>
+        <div><label for="zonaTutte">Zona per tutte le bozze</label><select id="zonaTutte"></select></div>
+        <div style="flex:0 0 auto"><button class="sec" id="btnZona" type="button">Applica</button></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:14px">
+        <input type="checkbox" id="consenso" style="margin-top:5px">
+        <span>Confermo che i donatori di queste schede hanno acconsentito a comparire con il nome sulla mappa pubblica. Alla pubblicazione la privacy risulta accettata. Per chi vuole restare anonimo spunta «Anonimo» sulla sua scheda.</span>
+      </label>
+      <div class="riga" style="margin-top:12px">
+        <div id="riep" style="font-weight:600"></div>
+        <div style="flex:0 0 auto;display:flex;gap:8px"><button class="sec" id="btnSalva" type="button" disabled>Salva modifiche</button><button id="btnPubblica" type="button" disabled>Pubblica le pronte</button></div>
+      </div>
+      <div id="msgCarica" class="msg" hidden></div>
+      <div id="msgSalva" class="msg" hidden></div>
+    </section>
+    <div class="griglia" id="gr"></div>
+  </div>
+</main>
+<div id="zoom" hidden><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://kmxevzxzezqqlgontiuy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FGXvu3jHu4Zi5LzPzTR7pA_pORU1nLR';
+const BUCKET='foto-piantumazione';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const url=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const num=v=>(v===null||v===undefined||v===''||isNaN(Number(v)))?null:Number(v);
+function msg(id,t,tipo){const e=$(id);e.textContent=t||'';e.className='msg '+(tipo||'');e.hidden=!t}
+const scaduta=e=>e&&/jwt|expired/i.test(e.message||'');
+async function tornaAlLogin(t){await sb.auth.signOut();$('app').hidden=true;$('sessione').hidden=true;$('login').hidden=false;msg('msgLogin',t,'')}
+
+// specie suggerite dalle foto (confidenza alta o media): nome file originale -> [specie, confidenza]
+const SP={"ALICE-Maria-Giovanna-virzi_37.619248_15.008253.jpg":["Roverella","media"],"Alessandro Di Prima.jpeg":["Castagno","media"],"Antonella Grasso.jpeg":["Roverella","alta"],"Assegnare.jpeg":["Roverella","media"],"Cambia Emanuela .jpeg":["Roverella","alta"],"Chiara Di Salvatore.jpeg":["Roverella","media"],"Davide Leonardi.jpeg":["Leccio","media"],"Emanuele Cantone Gio.jpeg":["Roverella","media"],"Giacomo Milazzo 2.jpeg":["Leccio","media"],"Giacomo Milazzo.jpeg":["Leccio","media"],"Laura Sorge .jpeg":["Roverella","alta"],"Laura Sorge 4.jpeg":["Roverella","media"],"Maria-Giovanna-verzi-Michele_37.619276_15.008246.jpg":["Roverella","media"],"Maria-Grazia-Torrisi_37.619487_15.008073.jpg":["Leccio","media"],"Paolo Francesco Finocchiaro.jpeg":["Leccio","media"],"Placido Sindoni 4.jpeg":["Roverella","media"],"Placido Sindoni.jpeg":["Leccio","media"],"Zuccaro Maria Rosa Elio.jpeg":["Leccio","alta"],"Zuccaro Maria Rosa Zoe.jpeg":["Leccio","alta"]};
+let specie=[],zone=[],righe=[];
+const completa=r=>!!(r.specie&&num(r.lat)!==null&&num(r.lng)!==null&&Math.abs(num(r.lat))<=90&&Math.abs(num(r.lng))<=180);
+const stato=r=>r.pub?'pub':(completa(r)?'pronta':'manca');
+
+$('btnLogin').onclick=async()=>{
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pwd').value});
+  if(error)return msg('msgLogin','Accesso non riuscito: '+error.message,'err');
+  avvia();
+};
+$('btnEsci').onclick=()=>tornaAlLogin('');
+$('zoom').onclick=()=>{$('zoom').hidden=true};
+$('fil').onchange=disegna;$('consenso').onchange=riepilogo;
+
+async function avvia(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){$('login').hidden=false;$('app').hidden=true;$('sessione').hidden=true;return}
+  $('login').hidden=true;$('app').hidden=false;$('sessione').hidden=false;$('utente').textContent=session.user.email;
+  msg('msgCarica','Carico le schede…','');
+  const[ad,al,fp,sp,zo]=await Promise.all([
+    sb.from('adozioni').select('id,albero_id,adottante_nome,adottante_tipo,anonimo,privacy_accettata').neq('adottante_tipo','classe').range(0,4999),
+    sb.from('alberi').select('id,nome,specie_id,zona_id,lat,lng,foto_url,pubblicato').range(0,4999),
+    sb.from('foto_piantumazione').select('file_originale,path,thumb_path').range(0,4999),
+    sb.from('specie').select('id,nome_comune').eq('attiva',true).order('ordine'),
+    sb.from('zone').select('id,nome').eq('attiva',true).order('nome')]);
+  const er=[ad,al,fp,sp,zo].find(x=>x.error);
+  if(er){if(scaduta(er.error))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');return msg('msgCarica',er.error.message,'err')}
+  msg('msgCarica','','');
+  specie=sp.data;zone=zo.data;
+  const zdef=(zone.find(z=>norm(z.nome)==='pineta monti rossi')||{}).id||'';
+  $('zonaTutte').replaceChildren(new Option('— nessuna —',''),...zone.map(z=>new Option(z.nome,z.id)));$('zonaTutte').value=zdef;
+  const idSp=n=>{const k=norm(n),s=specie.find(x=>norm(x.nome_comune).includes(k));return s?String(s.id):''};
+  const adm={};ad.data.forEach(x=>adm[x.albero_id]=x);
+  const fm={};fp.data.forEach(x=>fm[url(x.path)]=x);
+  righe=al.data.filter(t=>adm[t.id]).map(t=>{
+    const f=fm[t.foto_url],sg=f&&SP[f.file_originale];
+    const sid=t.specie_id?String(t.specie_id):(sg?idSp(sg[0]):'');
+    const sug=!t.specie_id&&sg&&sid?sg:null,zona=t.zona_id||(t.pubblicato?'':zdef);
+    return{id:t.id,nome:t.nome,ad:adm[t.id],anon:!!adm[t.id].anonimo,specie:sid,sug,zona:zona?String(zona):'',lat:t.lat,lng:t.lng,
+      foto:f?url(f.thumb_path||f.path):t.foto_url,grande:t.foto_url,pub:!!t.pubblicato,sel:true,dirty:!!(sug||(!t.zona_id&&zona))};
+  }).sort((a,b)=>a.ad.adottante_nome.localeCompare(b.ad.adottante_nome)||a.nome.localeCompare(b.nome));
+  disegna();
+}
+
+function card(r){
+  const d=document.createElement('div');
+  const agg=()=>{d.className='sc '+stato(r);pillTxt()};
+  const im=document.createElement('img');im.src=r.foto||'';im.loading='lazy';im.alt='Foto di '+r.nome;
+  im.onclick=()=>{$('zoom').querySelector('img').src=r.grande||r.foto;$('zoom').hidden=false};
+  const c=document.createElement('div');c.className='c';
+  const t=document.createElement('b');t.textContent=r.ad.adottante_nome;
+  const nm=document.createElement('input');nm.value=r.nome;nm.disabled=r.pub;nm.setAttribute('aria-label','Nome dell’alberello');
+  nm.oninput=()=>{r.nome=nm.value;r.dirty=true;riepilogo()};
+  const ss=document.createElement('select');ss.setAttribute('aria-label','Specie');ss.disabled=r.pub;
+  ss.append(new Option('— specie —',''),...specie.map(s=>new Option(s.nome_comune,s.id)));ss.value=r.specie;
+  ss.onchange=()=>{r.specie=ss.value;r.sug=null;r.dirty=true;agg();riepilogo()};
+  const zz=document.createElement('select');zz.setAttribute('aria-label','Zona');zz.disabled=r.pub;
+  zz.append(new Option('— zona —',''),...zone.map(z=>new Option(z.nome,z.id)));zz.value=r.zona;
+  zz.onchange=()=>{r.zona=zz.value;r.dirty=true;riepilogo()};
+  const pill=document.createElement('span');
+  const pillTxt=()=>{
+    if(r.pub){pill.className='pill ok';pill.textContent='Pubblicata'}
+    else if(r.sug&&r.specie){pill.className='pill';pill.textContent='Specie suggerita dalla foto ('+r.sug[1]+'): controlla'}
+    else if(!r.specie){pill.className='pill';pill.textContent='Manca la specie'}
+    else if(!completa(r)){pill.className='pill';pill.textContent='Manca la posizione'}
+    else{pill.className='pill ok';pill.textContent='Pronta'}
+  };
+  c.append(t,nm,ss,zz,pill);
+  if(!r.pub){
+    const l1=document.createElement('label'),l2=document.createElement('label');
+    [l1,l2].forEach(l=>l.style.cssText='display:flex;gap:6px;align-items:center;font-weight:400');
+    const k1=document.createElement('input');k1.type='checkbox';k1.checked=r.anon;k1.onchange=()=>{r.anon=k1.checked;r.dirty=true;riepilogo()};
+    const k2=document.createElement('input');k2.type='checkbox';k2.checked=r.sel;k2.onchange=()=>{r.sel=k2.checked;riepilogo()};
+    l1.append(k1,'Anonimo');l2.append(k2,'Pubblica con le altre');c.append(l1,l2);
+  }
+  d.append(im,c);agg();return d;
+}
+function disegna(){
+  const f=$('fil').value;
+  $('gr').replaceChildren(...righe.filter(r=>f==='tutte'||(f==='bozza'?!r.pub:stato(r)===f)).map(card));
+  riepilogo();
+}
+function riepilogo(){
+  const b=righe.filter(r=>!r.pub),p=b.filter(r=>completa(r)&&r.sel).length,m=righe.filter(r=>r.dirty).length;
+  $('riep').textContent=b.length+' bozze · '+p+' pronte da pubblicare · '+righe.filter(r=>r.pub).length+' già pubblicate'+(m?' · '+m+' modificate da salvare':'');
+  $('btnSalva').disabled=!m;$('btnPubblica').disabled=!(p&&$('consenso').checked);
+}
+$('btnZona').onclick=()=>{
+  const z=$('zonaTutte').value;
+  righe.forEach(r=>{if(!r.pub){r.zona=z;r.dirty=true}});disegna();
+};
+async function salva(){
+  let n=0;
+  for(const r of righe.filter(x=>x.dirty&&!x.pub)){
+    const u=await sb.from('alberi').update({nome:r.nome.trim(),specie_id:r.specie?Number(r.specie):null,zona_id:r.zona||null}).eq('id',r.id);
+    if(u.error)throw new Error(r.nome+': '+u.error.message);
+    const a=await sb.from('adozioni').update({anonimo:r.anon}).eq('id',r.ad.id);
+    if(a.error)throw new Error(r.nome+' (adozione): '+a.error.message);
+    r.dirty=false;n++;
+  }
+  return n;
+}
+$('btnSalva').onclick=async()=>{
+  $('btnSalva').disabled=true;msg('msgSalva','Salvo…','');
+  try{const n=await salva();msg('msgSalva','Salvate '+n+' schede.','ok')}
+  catch(e){if(scaduta(e))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');msg('msgSalva','Non salvato: '+e.message,'err')}
+  riepilogo();
+};
+$('btnPubblica').onclick=async()=>{
+  $('btnPubblica').disabled=true;msg('msgSalva','Pubblico…','');
+  let n=0;
+  try{
+    await salva();
+    for(const r of righe.filter(x=>!x.pub&&x.sel&&completa(x))){
+      const a=await sb.from('adozioni').update({privacy_accettata:true,anonimo:r.anon}).eq('id',r.ad.id);
+      if(a.error)throw new Error(r.nome+' (adozione): '+a.error.message);
+      const p=await sb.from('alberi').update({pubblicato:true}).eq('id',r.id);
+      if(p.error)throw new Error(r.nome+' (pubblicazione): '+p.error.message);
+      r.pub=true;n++;
+    }
+    msg('msgSalva',n?'Pubblicate '+n+' schede: ora sono sulla mappa.':'Nessuna scheda pubblicata: servono specie e posizione.',n?'ok':'');
+  }catch(e){
+    if(scaduta(e))return tornaAlLogin('Sessione scaduta: accedi di nuovo e ripeti.');
+    msg('msgSalva','Operazione interrotta dopo '+n+' schede: '+e.message,'err');
+  }
+  disegna();
+};
+avvia();
+</script>
+</body>
+</html>
