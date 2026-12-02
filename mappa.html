@@ -183,7 +183,7 @@ function disegnaAlberi(lista) {
   lista.forEach(a => {
     if (a.lat == null || a.lng == null) return;
     const m = L.marker([a.lat, a.lng], { icon: iconaAlbero(a.adottato) })
-      .bindPopup(popupAlbero(a));
+      .bindPopup(popupAlbero(a), { keepInView: true, autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20] });
     m.addTo(gruppoMarker);
     marker[a.codice] = m;
   });
@@ -226,12 +226,23 @@ function normalizza(s) {
   return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+let marcatoSel = null;
 function vaiAllAlbero(a) {
-  map.flyTo([a.lat, a.lng], 18, { duration: 1.1 });
   const m = marker[a.codice];
-  if (m) setTimeout(() => m.openPopup(), 500);
   box.classList.remove('aperto');
   input.value = a.nome_visualizzato || a.nome || '';
+  // la pianta scelta passa davanti alle vicine
+  if (marcatoSel && marcatoSel !== m) marcatoSel.setZIndexOffset(0);
+  if (m) { m.setZIndexOffset(1000); marcatoSel = m; }
+  // la scheda si apre sopra la pianta: centro la mappa un po' più in alto,
+  // così scheda e pianta restano interamente visibili sotto la barra verde
+  const Z = 18;
+  const centro = map.unproject(map.project([a.lat, a.lng], Z).subtract([0, 110]), Z);
+  let aperto = false;
+  const apri = () => { if (aperto) return; aperto = true; if (m) m.openPopup(); };
+  map.once('moveend', apri);
+  setTimeout(apri, 1600);
+  map.flyTo(centro, Z, { duration: 1.1 });
 }
 
 input.addEventListener('input', () => {
