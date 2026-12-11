@@ -118,9 +118,9 @@ function dataIt(v) {
   return m ? m[3] + '-' + m[2] + '-' + m[1] : (v || '');
 }
 
-function iconaAlbero(adottato) {
-  // silhouette con chioma ampia e rotondeggiante (quercia), sempre verde scuro
-  const col = '#1f4a24';
+function iconaAlbero(adottato, bambino) {
+  // silhouette con chioma ampia e rotondeggiante (quercia): verde scuro, un po' più chiaro per gli alberi dei bambini
+  const col = bambino ? '#3f7d45' : '#1f4a24';
   return L.divIcon({
     className: 'albero-icon',
     html: `<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
@@ -182,7 +182,7 @@ function disegnaAlberi(lista) {
   marker = {};
   lista.forEach(a => {
     if (a.lat == null || a.lng == null) return;
-    const m = L.marker([a.lat, a.lng], { icon: iconaAlbero(a.adottato) })
+    const m = L.marker([a.lat, a.lng], { icon: iconaAlbero(a.adottato, a.adottante_tipo === 'classe') })
       .bindPopup(popupAlbero(a), { keepInView: true, autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20] });
     m.addTo(gruppoMarker);
     marker[a.codice] = m;
