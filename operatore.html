@@ -132,9 +132,20 @@
     <div class="form-card">
       <h3>📍 Posizione GPS</h3>
       <div class="gps-box" id="gps-box">
-        <div id="gps-testo">Rileva la posizione esatta dell'albero appena piantato</div>
+        <div id="gps-testo">Inserisci le coordinate dell'albero (oppure rilevale con il GPS)</div>
         <div class="coord" id="gps-coord"></div>
         <button class="secondario" id="btn-gps">🛰 Rileva posizione</button>
+        <div class="riga2" style="margin-top:.9rem;text-align:left">
+          <div class="campo" style="margin-bottom:0">
+            <label for="f-lat">Latitudine *</label>
+            <input id="f-lat" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 37,6489">
+          </div>
+          <div class="campo" style="margin-bottom:0">
+            <label for="f-lng">Longitudine *</label>
+            <input id="f-lng" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 15,0036">
+          </div>
+        </div>
+        <small id="coord-msg" style="display:block;text-align:left;margin-top:.4rem;font-size:.74rem;color:#888">Puoi scrivere le coordinate a mano (virgola o punto) o incollare la coppia &quot;lat, lng&quot; copiata da Google Maps.</small>
       </div>
     </div>
 
@@ -326,10 +337,11 @@ $('btn-gps').onclick = () => {
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
-      coordinate = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      box.classList.add('ok');
-      $('gps-testo').textContent = '✅ Posizione rilevata';
+      $('f-lat').value = pos.coords.latitude.toFixed(6);
+      $('f-lng').value = pos.coords.longitude.toFixed(6);
+      aggiornaCoordinate();
       $('gps-coord').textContent = `${coordinate.lat.toFixed(6)}, ${coordinate.lng.toFixed(6)} (± ${Math.round(pos.coords.accuracy)} m)`;
+      $('gps-testo').textContent = '✅ Posizione rilevata con il GPS';
       $('btn-gps').textContent = '🔄 Rileva di nuovo';
     },
     err => {
@@ -339,6 +351,63 @@ $('btn-gps').onclick = () => {
     { enableHighAccuracy: true, timeout: 15000 }
   );
 };
+
+/* ---------- Coordinate manuali ---------- */
+function leggiNumero(txt) {
+  const t = String(txt).trim().replace(/\s+/g, '');
+  if (!/^-?\d+([.,]\d+)?$/.test(t)) return null;
+  return parseFloat(t.replace(',', '.'));
+}
+
+// Se nel campo latitudine viene incollata una coppia "lat, lng" (es. da Google Maps), la divide nei due campi
+function dividiCoppiaIncollata() {
+  const v = $('f-lat').value.trim();
+  const m = v.match(/^(-?\d+(?:[.,]\d+)?)\s*(?:;\s*|,\s+|\s+)(-?\d+(?:[.,]\d+)?)$/) ||
+            v.match(/^(-?\d+\.\d+),(-?\d+\.\d+)$/);
+  if (m) { $('f-lat').value = m[1]; $('f-lng').value = m[2]; }
+}
+
+function aggiornaCoordinate() {
+  const box = $('gps-box');
+  const msg = $('coord-msg');
+  const latTxt = $('f-lat').value.trim();
+  const lngTxt = $('f-lng').value.trim();
+  const base = 'color:#888';
+  coordinate = null;
+  box.classList.remove('ok');
+  $('gps-coord').textContent = '';
+
+  if (!latTxt && !lngTxt) { msg.style.color = '#888'; return; }
+
+  const lat = leggiNumero(latTxt);
+  const lng = leggiNumero(lngTxt);
+  if (lat === null || lat < -90 || lat > 90) {
+    if (latTxt) { msg.textContent = 'Latitudine non valida: deve essere un numero tra -90 e 90.'; msg.style.color = '#c0392b'; }
+    return;
+  }
+  if (lng === null || lng < -180 || lng > 180) {
+    if (lngTxt) { msg.textContent = 'Longitudine non valida: deve essere un numero tra -180 e 180.'; msg.style.color = '#c0392b'; }
+    return;
+  }
+
+  coordinate = { lat, lng };
+  box.classList.add('ok');
+  $('gps-testo').textContent = '✅ Coordinate inserite';
+  $('gps-coord').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+  // Avviso (non bloccante) se il punto è fuori dalla Sicilia: spesso significa lat/lng invertite
+  const inSicilia = lat >= 36.4 && lat <= 38.4 && lng >= 12.3 && lng <= 15.8;
+  if (inSicilia) {
+    msg.textContent = 'Coordinate valide.';
+    msg.style.color = '#2d5a27';
+  } else {
+    msg.textContent = '⚠️ Il punto è fuori dalla Sicilia: controlla di non aver invertito latitudine e longitudine.';
+    msg.style.color = '#e67e22';
+  }
+}
+
+$('f-lat').addEventListener('input', () => { dividiCoppiaIncollata(); aggiornaCoordinate(); });
+$('f-lng').addEventListener('input', aggiornaCoordinate);
 
 /* ---------- Specie / Zone / Tipo adottante ---------- */
 async function caricaSpecieEZone() {
@@ -419,7 +488,7 @@ $('btn-invia').onclick = async () => {
   const stato = $('stato-invio');
   err.innerHTML = '';
 
-  if (!coordinate) { err.innerHTML = '<div class="errore">Rileva prima la posizione GPS dell\'albero.</div>'; return; }
+  if (!coordinate) { err.innerHTML = '<div class="errore">Inserisci latitudine e longitudine valide (oppure usa il GPS).</div>'; return; }
   const nome = $('f-nome').value.trim();
   const specieId = $('f-specie').value;
   const zonaId = $('f-zona').value;
@@ -499,8 +568,11 @@ function resettaForm() {
   $('f-foto').value = '';
   fotoCompressa = null;
   coordinate = null;
+  $('f-lat').value = ''; $('f-lng').value = '';
+  $('coord-msg').textContent = 'Puoi scrivere le coordinate a mano (virgola o punto) o incollare la coppia "lat, lng" copiata da Google Maps.';
+  $('coord-msg').style.color = '#888';
   $('gps-box').classList.remove('ok');
-  $('gps-testo').textContent = 'Rileva la posizione esatta dell\'albero appena piantato';
+  $('gps-testo').textContent = 'Inserisci le coordinate dell\'albero (oppure rilevale con il GPS)';
   $('gps-coord').textContent = '';
   $('btn-gps').textContent = '🛰 Rileva posizione';
 }
