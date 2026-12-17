@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foto di una scheda · Giornata dell'Albero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bosco:#2E4F2F;--lavico:#1A1A1A;--carta:#F5F7F3;--linea:#D3DACF;--muto:#5B665A;--avviso:#8A5A00;--avviso-bg:#FFF4DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--lavico);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 26px/1.2 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 4px}
+h2{font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--bosco);margin:0 0 10px}
+p{margin:0 0 10px}.sub{color:var(--muto);margin-bottom:18px}.nota{font-size:14px;color:var(--muto)}
+section{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+label{display:block;font-weight:500;margin:0 0 4px}
+input[type=text],input[type=email],input[type=password],input[type=search]{width:100%;padding:8px 10px;border:1px solid #b9c3b5;border-radius:6px;font:inherit;background:#fff}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--bosco);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--bosco);border:1px solid var(--bosco)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #7FA77F;outline-offset:1px}
+.riga{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.riga>div{flex:1 1 220px}
+.msg{padding:10px 12px;border-radius:6px;margin:12px 0 0;font-size:15px;white-space:pre-line}
+.msg.ok{background:#E4F0E2;color:#1F3D20}.msg.err{background:#F8E3E3;color:#7A2323}.msg.info{background:#EEF1EC;color:var(--muto)}
+.lista{margin-top:10px;max-height:330px;overflow:auto;border:1px solid var(--linea);border-radius:6px}
+.it{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--linea);cursor:pointer;background:#fff;width:100%;text-align:left;font-weight:400;color:inherit;border-radius:0;border-left:0;border-right:0;border-top:0}
+.it:last-child{border-bottom:0}.it:hover{background:#F0F4EE}.it[aria-pressed=true]{background:#E4F0E2;box-shadow:inset 4px 0 0 var(--bosco)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--avviso-bg);color:var(--avviso);white-space:nowrap}
+.pill.ok{background:#E4F0E2;color:#1F3D20}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.due{grid-template-columns:1fr}}
+.att{width:100%;max-height:300px;object-fit:contain;background:#eee;border-radius:6px;display:block}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px;max-height:360px;overflow:auto}
+.gt{padding:0;border:3px solid transparent;border-radius:6px;background:#ddd;cursor:pointer;line-height:0}
+.gt[aria-pressed=true]{border-color:var(--bosco)}.gt img{width:100%;height:100px;object-fit:cover;border-radius:3px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:94vh}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div>
+      <h1>Metti una foto su una scheda</h1>
+      <p class="sub">Per le schede già create (donatori o bambini) senza foto, o con una foto da sostituire. Cerca l'albero, poi carica uno scatto nuovo oppure scegli una foto già su Supabase.</p>
+    </div>
+    <div id="sessione" hidden><span id="utente" class="nota"></span> <button class="sec" id="btnEsci" type="button">Esci</button></div>
+  </div>
+
+  <section id="login" hidden>
+    <h2>Accedi</h2>
+    <div class="riga">
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password"></div>
+      <div style="flex:0 0 auto"><button id="btnLogin" type="button">Accedi</button></div>
+    </div>
+    <div id="msgLogin" class="msg" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <h2>1 · Trova la scheda</h2>
+      <label for="cerca">Nome dell'albero, donatore o codice (es. MDE-0120)</label>
+      <input id="cerca" type="search" autocomplete="off" placeholder="Scrivi per cercare…">
+      <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="soloSenza" checked style="width:auto"> mostra solo le schede senza foto</label>
+      <div id="msgCarica" class="msg" hidden></div>
+      <div class="lista" id="lista" role="list"></div>
+      <p class="nota" id="conta" style="margin-top:6px"></p>
+    </section>
+
+    <section id="blocco" hidden>
+      <h2>2 · Scegli la foto per <span id="titolo"></span></h2>
+      <div class="due">
+        <div>
+          <p class="nota" id="statoAttuale"></p>
+          <img id="att" class="att" alt="Foto attuale della scheda" hidden>
+          <p style="margin-top:12px"><label for="file">Carica uno scatto dal telefono o dal computer</label>
+          <input id="file" type="file" accept="image/*"></p>
+          <p class="nota">La foto viene ridotta (max 800 px) prima del caricamento, per non riempire lo spazio su Supabase.</p>
+          <img id="anteprima" class="att" alt="Anteprima della nuova foto" hidden>
+        </div>
+        <div>
+          <label>Oppure una foto già su Supabase non assegnata a nessuna scheda</label>
+          <p class="nota" id="contaLibere"></p>
+          <div class="griglia" id="libere"></div>
+        </div>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid var(--linea);padding-top:14px">
+        <h2 style="font-size:16px">Posizione dell'albero</h2>
+        <p class="nota">Si può correggere anche senza cambiare la foto. Scrivi le coordinate (la virgola va bene al posto del punto) oppure usa quelle del dispositivo se sei accanto all'alberello.</p>
+        <div class="riga">
+          <div><label for="lat">Latitudine</label><input id="lat" type="text" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="lng">Longitudine</label><input id="lng" type="text" inputmode="decimal" autocomplete="off"></div>
+          <div style="flex:0 0 auto"><button class="sec" id="btnGps" type="button">Usa la posizione di questo dispositivo</button></div>
+          <div style="flex:0 0 auto"><button id="btnCoord" type="button">Salva la posizione</button></div>
+        </div>
+        <p class="nota" style="margin-top:8px"><a id="lnkMappa" href="#" target="_blank" rel="noopener" hidden>Controlla il punto su Google Maps</a></p>
+        <div id="msgCoord" class="msg" hidden></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px">
+        <button id="btnSalva" type="button" disabled>Salva la foto su questa scheda</button>
+        <span class="nota" id="avviso"></span>
+      </div>
+      <div id="msgSalva" class="msg" hidden></div>
+    </section>
+  </div>
+</main>
+<div id="zoom" hidden><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://kmxevzxzezqqlgontiuy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FGXvu3jHu4Zi5LzPzTR7pA_pORU1nLR';
+const BUCKET='foto-piantumazione';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const mostra=(id,on)=>{$(id).hidden=!on};
+function msg(id,t,tipo){const e=$(id);e.textContent=t||'';e.className='msg '+(tipo||'info');e.hidden=!t}
+const scaduta=e=>e&&/jwt|expired/i.test(e.message||'');
+async function tornaAlLogin(t){await sb.auth.signOut();mostra('app',false);mostra('sessione',false);mostra('login',true);msg('msgLogin',t,'info')}
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const url=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+
+let alberi=[],liberePool=[],sel=null,scelta=null,fileNuovo=null;  // scelta: {tipo:'file'|'libera', ...}
+
+$('btnLogin').onclick=async()=>{
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pwd').value});
+  if(error)return msg('msgLogin','Accesso non riuscito: '+error.message,'err');
+  avvia();
+};
+$('btnEsci').onclick=()=>tornaAlLogin('');
+$('zoom').onclick=()=>mostra('zoom',false);
+
+async function avvia(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){mostra('login',true);mostra('app',false);mostra('sessione',false);return}
+  mostra('login',false);mostra('app',true);mostra('sessione',true);
+  $('utente').textContent=session.user.email;
+  msg('msgCarica','Carico le schede…','info');
+  const[a,d,f]=await Promise.all([
+    sb.from('alberi').select('id,codice,nome,foto_url,lat,lng,pubblicato').range(0,4999),
+    sb.from('adozioni').select('albero_id,adottante_nome').range(0,4999),
+    sb.from('foto_piantumazione').select('file_originale,path,thumb_path,lat,lon,nome').eq('verificata',true).range(0,4999)]);
+  const er=a.error||d.error||f.error;
+  if(er){if(scaduta(er))return tornaAlLogin('Sessione scaduta: accedi di nuovo.');return msg('msgCarica',er.message,'err')}
+  msg('msgCarica','','info');
+  const don={};d.data.forEach(x=>{if(!don[x.albero_id])don[x.albero_id]=x.adottante_nome});
+  alberi=a.data.map(x=>({...x,donatore:don[x.albero_id]||''})).sort((p,q)=>String(p.codice).localeCompare(String(q.codice)));
+  const usate=new Set(alberi.map(x=>x.foto_url).filter(Boolean));
+  liberePool=f.data.filter(x=>!usate.has(url(x.path)));
+  disegnaLista();
+}
+
+function disegnaLista(){
+  const q=norm($('cerca').value.trim()),solo=$('soloSenza').checked;
+  const ris=alberi.filter(x=>(!solo||!x.foto_url)&&(!q||norm(x.nome).includes(q)||norm(x.donatore).includes(q)||norm(x.codice).includes(q)));
+  const L=$('lista');L.replaceChildren();
+  ris.slice(0,80).forEach(x=>{
+    const b=document.createElement('button');b.type='button';b.className='it';b.setAttribute('role','listitem');
+    b.setAttribute('aria-pressed',sel&&sel.id===x.id?'true':'false');
+    const t=document.createElement('span');t.textContent=x.codice+' · '+(x.nome||'—')+(x.donatore?' · '+x.donatore:'');
+    const p=document.createElement('span');p.className='pill'+(x.foto_url?' ok':'');p.textContent=x.foto_url?'con foto':'senza foto';
+    b.append(t,p);b.onclick=()=>scegliAlbero(x);L.append(b);
+  });
+  $('conta').textContent=ris.length+' schede'+(ris.length>80?' (mostro le prime 80: restringi la ricerca)':'');
+}
+$('cerca').oninput=disegnaLista;$('soloSenza').onchange=disegnaLista;
+
+function scegliAlbero(x){
+  sel=x;scelta=null;fileNuovo=null;$('file').value='';mostra('anteprima',false);msg('msgSalva','','info');
+  $('titolo').textContent=x.codice+' · '+(x.nome||'—');
+  const im=$('att');
+  if(x.foto_url){im.src=x.foto_url;mostra('att',true);im.onclick=()=>{$('zoom').querySelector('img').src=x.foto_url;mostra('zoom',true)};
+    $('statoAttuale').textContent='Questa scheda ha già una foto: se ne salvi un'+"'"+'altra, la sostituisce.'}
+  else{mostra('att',false);$('statoAttuale').textContent='Questa scheda non ha ancora nessuna foto.'}
+  const G=$('libere');G.replaceChildren();
+  $('contaLibere').textContent=liberePool.length?liberePool.length+' foto libere. Tocca per scegliere, tieni premuto per ingrandire.':'Nessuna foto libera: sono tutte già assegnate a una scheda.';
+  liberePool.forEach(f=>{
+    const b=document.createElement('button');b.type='button';b.className='gt';b.setAttribute('aria-pressed','false');
+    const i=document.createElement('img');i.loading='lazy';i.src=url(f.thumb_path||f.path);i.alt='Foto '+f.file_originale+(f.nome?' ('+f.nome+')':'');b.title=f.file_originale;
+    b.onclick=()=>{G.querySelectorAll('.gt').forEach(e=>e.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+      scelta={tipo:'libera',f};fileNuovo=null;$('file').value='';mostra('anteprima',false);aggiornaSalva()};
+    b.oncontextmenu=e=>{e.preventDefault();$('zoom').querySelector('img').src=url(f.path);mostra('zoom',true)};
+    b.append(i);G.append(b);
+  });
+  $('lat').value=x.lat==null?'':String(x.lat);$('lng').value=x.lng==null?'':String(x.lng);msg('msgCoord','','info');aggiornaLink();
+  mostra('blocco',true);aggiornaSalva();disegnaLista();
+  $('blocco').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('file').onchange=()=>{
+  const f=$('file').files[0];if(!f)return;
+  fileNuovo=f;scelta={tipo:'file'};
+  $('libere').querySelectorAll('.gt').forEach(e=>e.setAttribute('aria-pressed','false'));
+  const an=$('anteprima');an.src=URL.createObjectURL(f);mostra('anteprima',true);aggiornaSalva();
+};
+function aggiornaSalva(){
+  $('btnSalva').disabled=!(sel&&scelta);
+  $('avviso').textContent=sel&&scelta&&sel.foto_url?'Attenzione: sostituirai la foto attuale.':'';
+}
+
+function comp(file,max,q){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  c.toBlob(b=>b?res(b):rej(new Error('Foto non leggibile')),'image/jpeg',q)};im.onerror=()=>rej(new Error('Foto non leggibile'));im.src=URL.createObjectURL(file)})}
+
+$('btnSalva').onclick=async()=>{
+  if(!sel||!scelta)return;
+  $('btnSalva').disabled=true;msg('msgSalva','Salvo…','info');
+  try{
+    const patch={};
+    if(scelta.tipo==='libera'){
+      patch.foto_url=url(scelta.f.path);
+      if(sel.lat==null&&sel.lng==null&&scelta.f.lat!=null&&scelta.f.lon!=null){patch.lat=scelta.f.lat;patch.lng=scelta.f.lon}
+    }else{
+      const id='manuale-'+String(sel.codice||sel.id).replace(/[^A-Za-z0-9-]/g,'')+'-'+Date.now();
+      const a=await comp(fileNuovo,800,.6),t=await comp(fileNuovo,200,.6),o={contentType:'image/jpeg',upsert:true};
+      const p1=await sb.storage.from(BUCKET).upload('foto/'+id+'.jpg',a,o),p2=await sb.storage.from(BUCKET).upload('thumb/'+id+'.jpg',t,o);
+      if(p1.error||p2.error)throw(p1.error||p2.error);
+      patch.foto_url=url('foto/'+id+'.jpg');
+    }
+    const u=await sb.from('alberi').update(patch).eq('id',sel.id);
+    if(u.error)throw u.error;
+    sel.foto_url=patch.foto_url;if(patch.lat!=null){sel.lat=patch.lat;sel.lng=patch.lng}
+    if(scelta.tipo==='libera')liberePool=liberePool.filter(f=>f!==scelta.f);
+    msg('msgSalva','Foto salvata su '+sel.codice+' · '+(sel.nome||'—')+'.'+(patch.lat!=null?'\nAggiunta anche la posizione della foto.':''),'ok');
+    const x=sel;scelta=null;fileNuovo=null;scegliAlbero(x);msg('msgSalva','Foto salvata su '+x.codice+' · '+(x.nome||'—')+'.','ok');
+  }catch(e){
+    if(scaduta(e))return tornaAlLogin('Sessione scaduta: accedi di nuovo e ripeti.');
+    msg('msgSalva','Non sono riuscito a salvare: '+(e.message||e),'err');aggiornaSalva();
+  }
+};
+// ---- posizione ----
+const num=v=>{const n=parseFloat(String(v).trim().replace(',','.'));return Number.isFinite(n)?n:null};
+function aggiornaLink(){
+  const la=num($('lat').value),lo=num($('lng').value),a=$('lnkMappa');
+  if(la!=null&&lo!=null){a.href='https://www.google.com/maps?q='+la+','+lo;a.hidden=false}else a.hidden=true;
+}
+$('lat').oninput=$('lng').oninput=aggiornaLink;
+$('btnGps').onclick=()=>{
+  if(!navigator.geolocation)return msg('msgCoord','Questo dispositivo non fornisce la posizione.','err');
+  msg('msgCoord','Cerco la posizione… (se il telefono lo chiede, consenti l’accesso)','info');
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('lat').value=p.coords.latitude.toFixed(6);$('lng').value=p.coords.longitude.toFixed(6);aggiornaLink();
+    msg('msgCoord','Posizione del dispositivo inserita (precisione circa '+Math.round(p.coords.accuracy)+' m). Premi «Salva la posizione» per confermarla.','info');
+  },e=>msg('msgCoord','Non riesco a leggere la posizione: '+(e.message||'permesso negato')+'.','err'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
+$('btnCoord').onclick=async()=>{
+  if(!sel)return;
+  const la=num($('lat').value),lo=num($('lng').value);
+  if(la==null||lo==null)return msg('msgCoord','Scrivi sia la latitudine sia la longitudine, come numeri (es. 37.618811 e 15.00869).','err');
+  if(la>=10&&la<=20&&lo>=35&&lo<=40)return msg('msgCoord','Sembrano invertite: la latitudine di Nicolosi è circa 37.6 e la longitudine circa 15.0. Scambiale e riprova.','err');
+  if(la<36||la>39||lo<12||lo>16)return msg('msgCoord','Le coordinate sono fuori dalla Sicilia: ricontrollale.','err');
+  $('btnCoord').disabled=true;msg('msgCoord','Salvo…','info');
+  const u=await sb.from('alberi').update({lat:la,lng:lo}).eq('id',sel.id);
+  $('btnCoord').disabled=false;
+  if(u.error){if(scaduta(u.error))return tornaAlLogin('Sessione scaduta: accedi di nuovo e ripeti.');return msg('msgCoord','Non sono riuscito a salvare: '+u.error.message,'err')}
+  sel.lat=la;sel.lng=lo;
+  const lontano=la<37.60||la>37.64||lo<14.99||lo>15.03;
+  msg('msgCoord','Posizione salvata su '+sel.codice+': '+la+', '+lo+'.'+(lontano?'\nAttenzione: il punto è lontano dai Monti Rossi, controllalo sulla mappa.':''),lontano?'err':'ok');
+};
+
+avvia();
+</script>
+</body>
+</html>
